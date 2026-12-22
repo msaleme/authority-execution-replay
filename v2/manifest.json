@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.2-internal-handoff",
+  "purpose": "independent derivation of four authority-to-execution decisions from a shipped policy",
+  "packet_sha256": "48449e5e1618dabef3de2f53cc0102ce75ebf24e22080b134cc7a46cd997ca14",
+  "policy_sha256": "74282bf17d43771a6efe4e9a0384e22a3ce74cfcadd4a9002ca0909abbeabbe3",
+  "required_controls": [
+    "allow-exact-action",
+    "allow-approved-export",
+    "deny-wrong-target",
+    "deny-post-approval-mutation"
+  ],
+  "independence_rule": "Do not import, copy or inspect verify_replay_packet_v2.py or tests/ before your own verifier is complete. RULES.md and the packet are sufficient. Report this packet SHA-256 with your result and its limits.",
+  "claim_boundary": "The packet is synthetic, owned-fixture and networkless. It is not a live MCP/API test, production evidence, external identity binding, security audit, certification, endorsement, or adoption claim."
+}
