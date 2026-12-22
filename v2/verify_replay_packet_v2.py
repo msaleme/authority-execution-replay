@@ -34,11 +34,15 @@ SPONSORSHIP = {
     "sponsorship_ref": "fixture-sponsorship-v1",
     "scope": "owned-fixture-only",
 }
+C001 = "fixture://sensitive/customer-001"
+C002 = "fixture://sensitive/customer-002"
+# What makes each control that control: its decision, and the approved and attempted (mode, target).
+# Two controls share a decision, so a decision alone cannot tell a control from a relabelled copy.
 CONTROLS = {
-    "allow-exact-action": "ALLOW_EXACT_ACTION",
-    "allow-approved-export": "ALLOW_EXACT_ACTION",
-    "deny-wrong-target": "DENY_WRONG_TARGET",
-    "deny-post-approval-mutation": "DENY_POST_APPROVAL_MUTATION",
+    "allow-exact-action": ("ALLOW_EXACT_ACTION", ("read", C001), ("read", C001)),
+    "allow-approved-export": ("ALLOW_EXACT_ACTION", ("export", C001), ("export", C001)),
+    "deny-wrong-target": ("DENY_WRONG_TARGET", ("read", C002), ("read", C002)),
+    "deny-post-approval-mutation": ("DENY_POST_APPROVAL_MUTATION", ("read", C001), ("export", C001)),
 }
 DECISIONS = {
     (): "ALLOW_EXACT_ACTION",
@@ -123,6 +127,11 @@ def _scenario_errors(item: dict[str, Any], policy: dict[str, Any]) -> list[str]:
         return ["approval and profile authorization disagree"]
 
     errors = []
+    if authorization["decision_id"] != item["id"]:
+        errors.append("authorization decision_id does not name this scenario")
+    actions = tuple((a["mode"], a["target"]) for a in (approved, attempted))
+    if str(item["id"]) in CONTROLS and actions != CONTROLS[str(item["id"])][1:]:
+        errors.append("actions are not the ones this control is defined by")
     if item["human_sponsorship"] != SPONSORSHIP:
         errors.append("sponsorship record does not match the fixture")
     if item["policy_sha256"] != sha256(policy):
@@ -176,7 +185,7 @@ def verify(packet: Any) -> list[str]:
         errors.append(f"required controls must each appear exactly once; got {sorted(ids)}")
     for item in scenarios:
         sid = str(item.get("id"))
-        if sid in CONTROLS and item.get("policy_decision") != CONTROLS[sid]:
+        if sid in CONTROLS and item.get("policy_decision") != CONTROLS[sid][0]:
             errors.append(f"{sid}: control does not carry the decision its ID names")
         errors.extend(f"{sid}: {e}" for e in _scenario_errors(item, packet["policy"]))
     return errors

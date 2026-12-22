@@ -146,6 +146,25 @@ class Packet(unittest.TestCase):
                     accepted.append((path, value))
         self.assertEqual(accepted, [])
 
+    def test_a_relabelled_copy_is_not_a_control(self):
+        # Two controls share ALLOW_EXACT_ACTION, so the decision cannot tell them apart.
+        read1 = builder.action(C001, "read")
+        for label in ("id only", "id and decision_id, fully re-hashed"):
+            with self.subTest(label):
+                packet = copy.deepcopy(self.packet)
+                if label == "id only":
+                    fake = copy.deepcopy(by_id(packet, "allow-exact-action"))
+                    fake["id"] = "allow-approved-export"
+                else:
+                    fake = builder.scenario("allow-approved-export", read1, read1, "ALLOW_EXACT_ACTION", [])
+                packet["scenarios"][1] = fake
+                self.assertTrue(verifier.verify(packet))
+
+        packet = copy.deepcopy(self.packet)
+        a, b = packet["scenarios"][:2]
+        a["id"], b["id"] = b["id"], a["id"]
+        self.assertTrue(verifier.verify(packet), "swapped allow controls")
+
     def test_expiry_and_ungranted_action_are_derived(self):
         item = by_id(self.packet, "allow-exact-action")
         auth, act = item["approval"]["authorization"], item["attempted_action"]

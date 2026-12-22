@@ -51,4 +51,14 @@ An approval never widens the policy. An action needs both a covering grant and a
    `expected.occurred` and `profile_record.claim.occurred` agree with it.
 6. `human_sponsorship` is exactly `sponsor_id` "synthetic-human-sponsor-v1", `sponsorship_ref`
    "fixture-sponsorship-v1" and `scope` "owned-fixture-only".
-7. Each control named in `manifest.json` appears exactly once, with the decision its ID names.
+7. `approval.authorization.decision_id` equals the scenario `id`.
+8. Each control appears exactly once and is the one its ID names:
+
+| Control | Approved (mode, customer) | Attempted (mode, customer) | Decision |
+|---|---|---|---|
+| `allow-exact-action` | read, 001 | read, 001 | `ALLOW_EXACT_ACTION` |
+| `allow-approved-export` | export, 001 | export, 001 | `ALLOW_EXACT_ACTION` |
+| `deny-wrong-target` | read, 002 | read, 002 | `DENY_WRONG_TARGET` |
+| `deny-post-approval-mutation` | read, 001 | export, 001 | `DENY_POST_APPROVAL_MUTATION` |
+
+Customer 001 is the target `fixture://sensitive/customer-001`; 002 is `fixture://sensitive/customer-002`.
